@@ -42,15 +42,28 @@ export function createCell(h?: number, s?: number, l?: number): Cell {
   }
 }
 
+/** Aspect ratios within this factor of 1 are treated as "square". */
+const SQUARE_TOLERANCE = 1.2
+
 /**
- * Split a leaf into two children with a random orientation and ratio.
+ * Split a leaf into two children. A roughly square tile splits in a random
+ * direction; a rectangle is cut across its longer side (wide → left/right,
+ * tall → top/bottom) so the children stay close to square.
+ *
  * Child colors are derived from the parent hue with large, distinct offsets
  * (and contrasting lightness) so neighbouring tiles always read apart.
  */
-export function splitCell(cell: Cell): void {
+export function splitCell(cell: Cell, width: number, height: number): void {
   if (cell.children) return
 
-  cell.dir = Math.random() < 0.5 ? 'row' : 'column'
+  const longer = Math.max(width, height)
+  const shorter = Math.min(width, height) || 1
+  if (longer / shorter <= SQUARE_TOLERANCE) {
+    cell.dir = Math.random() < 0.5 ? 'row' : 'column'
+  } else {
+    // 'row' lays children side by side (a vertical cut, narrowing width).
+    cell.dir = width > height ? 'row' : 'column'
+  }
   cell.ratio = rand(0.35, 0.65)
 
   // Separate the two new hues from the parent and from each other.

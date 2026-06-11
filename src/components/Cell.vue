@@ -4,8 +4,9 @@ import { splitCell } from '../types/mosaic'
 
 const props = defineProps<{ cell: Cell }>()
 
-function onClick() {
-  splitCell(props.cell)
+function onClick(e: MouseEvent) {
+  const { width, height } = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  splitCell(props.cell, width, height)
 }
 </script>
 
